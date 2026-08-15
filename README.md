@@ -1,66 +1,152 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Business Directory Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-role local business listing and directory platform built with Laravel. Businesses can be listed under categories and subcategories, browsed by location, and reviewed by customers — similar in concept to Yelp or Yellow Pages.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Multi-role access control** — Admin, Business Owner, and Customer roles, each with dedicated middleware and dashboards
+- **Business listings** — create, edit, and browse listings with images, services, contact details, and location data
+- **Category & subcategory browsing** — hierarchical classification for organizing listings
+- **Location-based search** — cascading Country → State → City dropdowns to narrow down listings by location
+- **IP-based geolocation** — automatically detects the visitor's country on the homepage to personalize results
+- **Customer reviews & ratings** — customers can leave reviews on listings, with average rating calculated per listing
+- **Social authentication** — login via Google or Facebook (Laravel Socialite), in addition to standard email/password
+- **Email verification & password reset** — full authentication flow including verified email requirements and custom reset notifications
+- **Admin panel** — manage categories, subcategories, listings, business owners, and customers from a dedicated `/manage` dashboard
+- **Data tables** — server-side searchable/sortable tables for admin listing management (Yajra DataTables)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP 8.2+, Laravel 11
+- **Frontend:** Blade, Tailwind CSS, Alpine.js, Vite
+- **Auth:** Laravel Breeze/Fortify-style auth scaffolding + Laravel Socialite (Google, Facebook)
+- **Database:** MySQL (Eloquent ORM)
+- **Other packages:**
+  - `stevebauman/location` — IP-based geolocation
+  - `yajra/laravel-datatables-oracle` — server-side admin data tables
+  - `twilio/sdk` — SMS/notification capability (integration point available)
 
-## Learning Laravel
+## Data Model
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Model | Description |
+|---|---|
+| `User` | Supports Admin, Owner, and Customer roles; includes social login fields (`google_id`, `facebook_id`) |
+| `Listing` | Core business entity — name, description, category/subcategory, location, contact info, gallery images, status |
+| `Category` / `SubCategory` | Hierarchical classification for listings |
+| `Review` | Customer reviews and ratings tied to a listing |
+| `Country` / `State` / `City` | Location reference data used for cascading dropdowns and search |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Roles & Access
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Role | Access |
+|---|---|
+| **Admin** | Full control — manage categories, subcategories, all listings, owners, and customers via `/manage` |
+| **Owner** | Manage their own business listing(s) |
+| **Customer** | Browse listings, leave reviews and ratings, manage their own profile |
 
-## Laravel Sponsors
+Access is enforced via dedicated middleware (`AdminMiddleware`, `OwnerMiddleware`, `CustomerMiddleware`, and a combined `AdminOrOwnerMiddleware`).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Getting Started
 
-### Premium Partners
+### Prerequisites
+- PHP >= 8.2
+- Composer
+- Node.js & npm
+- MySQL
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### Installation
 
-## Contributing
+```bash
+# Clone the repository
+git clone https://github.com/Nowsher-Nahid/Laravel-businessApp.git
+cd Laravel-businessApp
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Install PHP dependencies
+composer install
 
-## Code of Conduct
+# Install JS dependencies
+npm install
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Copy environment file and generate app key
+cp .env.example .env
+php artisan key:generate
 
-## Security Vulnerabilities
+# Configure your database credentials in .env, then run migrations
+php artisan migrate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# (Optional) seed sample data
+php artisan db:seed
+
+# Build frontend assets
+npm run build
+# or for local development with hot reload:
+npm run dev
+
+# Serve the application
+php artisan serve
+```
+
+### Environment Configuration
+
+Update the following in your `.env` file:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=business_app
+DB_USERNAME=root
+DB_PASSWORD=
+
+# Social login (optional)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URL=
+
+FACEBOOK_CLIENT_ID=
+FACEBOOK_CLIENT_SECRET=
+FACEBOOK_REDIRECT_URL=
+
+# SMS (optional)
+TWILIO_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=
+```
+
+## Project Structure
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── Auth/              # Authentication (login, register, verify, reset, Socialite)
+│   │   ├── BusinessController.php
+│   │   ├── BusinessOwnerController.php
+│   │   ├── CategoryController.php
+│   │   ├── CustomerController.php
+│   │   ├── DashboardController.php
+│   │   ├── HomeController.php
+│   │   ├── ListingController.php
+│   │   └── SubCategoryController.php
+│   └── Middleware/             # Role-based access control
+├── Models/
+│   ├── User.php
+│   ├── Listing.php
+│   ├── Category.php
+│   ├── SubCategory.php
+│   ├── Review.php
+│   ├── Country.php / State.php / City.php
+resources/
+├── views/                      # Blade templates (public site + admin panel)
+routes/
+└── web.php                     # All public, auth, and admin routes
+```
+
+## Roadmap / Known Gaps
+
+- Admin "add/edit owner" and "add/edit customer" flows are scaffolded in routes but not yet fully implemented
+- Twilio SMS integration is included as a dependency but not yet wired into any controller — available as an integration point for future notification features
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software.
